@@ -113,6 +113,7 @@ class CasinoScreenManager:
         bet_less_button = Button(self.screen_width * 0.2, self.screen_height / 2 + self.screen_height / 6, self.screen_width / 8, self.screen_height / 5, (255, 0, 0), '-10 chips', 'CASINO', 40, (0, 0, 0))
         set_bet_button = Button(self.screen_width * 0.4, self.screen_height / 2 + self.screen_height / 6, self.screen_width / 8, self.screen_height / 5, (255, 0, 0), f"Bet {self.bet_amount} chips", 'CASINO', 40, (0, 0, 0))
         bet_more_button = Button(self.screen_width * 0.6, self.screen_height / 2 + self.screen_height / 6, self.screen_width / 8, self.screen_height / 5, (255, 0, 0), '+10 chips', 'CASINO', 40, (0, 0, 0))
+        big_bet_more_button = Button(self.screen_width * 0.8, self.screen_height / 2 + self.screen_height / 6, self.screen_width / 8, self.screen_height / 5, (255, 0, 0), '+100 chips', 'CASINO', 40, (0, 0, 0))
         back_button = Button(self.screen_width / 20, self.screen_width / 40, self.screen_height / 10, self.screen_width / 20, (14, 237, 70), 'X', "GD", 40, (245, 200, 76))
 
         #removes the ability to press play again button before the game starts
@@ -144,8 +145,10 @@ class CasinoScreenManager:
             if not self.is_bet_set:
                 bet_less_button.draw_button(self.surface)
                 bet_more_button.draw_button(self.surface)
+                big_bet_more_button.draw_button(self.surface)
                 set_bet_button.text = f"Bet {self.bet_amount} chips"
                 set_bet_button.draw_button(self.surface)
+                back_button.draw_button(self.surface)
 
             #figure how to get events and pass them in, perhaps
             for event in pygame.event.get():
@@ -177,6 +180,10 @@ class CasinoScreenManager:
                         self.bet_amount = 0
                 if bet_more_button.check_button_click(event) and not self.is_bet_set:
                     self.bet_amount += 10
+                    if self.bet_amount > self.chips:
+                        self.bet_amount = self.chips
+                if big_bet_more_button.check_button_click(event) and not self.is_bet_set:
+                    self.bet_amount += 100
                     if self.bet_amount > self.chips:
                         self.bet_amount = self.chips
                 if set_bet_button.check_button_click(event) and not self.is_bet_set:
