@@ -136,6 +136,9 @@ class CasinoScreenManager:
             if blackjack_in_game:
                 hit_button.press = True
                 stand_button.press = True
+                big_bet_more_button.press = False
+                bet_more_button.press = False
+                bet_less_button.press = False
             else:
                 hit_button.press = False
                 stand_button.press = False
@@ -144,8 +147,11 @@ class CasinoScreenManager:
             #allowing bet changes until the bet is set
             if not self.is_bet_set:
                 bet_less_button.draw_button(self.surface)
+                bet_less_button.press = True
                 bet_more_button.draw_button(self.surface)
+                bet_more_button.press = True
                 big_bet_more_button.draw_button(self.surface)
+                big_bet_more_button.press = True
                 set_bet_button.text = f"Bet {self.bet_amount} chips"
                 set_bet_button.draw_button(self.surface)
                 back_button.draw_button(self.surface)
@@ -153,6 +159,8 @@ class CasinoScreenManager:
             #figure how to get events and pass them in, perhaps
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
+                    self.bet_amount = 0
+                    self.is_bet_set = False
                     return self.chips, False
                 #deals a card if the player hits
                 if hit_button.check_button_click(event):
