@@ -11,6 +11,8 @@ class CasinoScreenManager:
         self.surface = screen_to_draw
         self.screen_width = s_w
         self.screen_height = s_h
+        self.bg = pygame.image.load('Assets/casino_table.png').convert()
+        self.bg = pygame.transform.scale(self.bg, (self.screen_width, self.screen_height))
 
         #fonts to be used in casino stored in a dict for easier reference
         self.fonts = {
@@ -421,7 +423,7 @@ class CasinoScreenManager:
         spacer = self.screen_width / 200
         card_width = self.card_back.get_width()
         #one for each hand, stored as (cards (the index is which cpu it is), (x, y))
-        cpu_hands = ((cpus[0].hand, (self.screen_width * 0.25, self.screen_height * 0.4)), (cpus[1].hand, (self.screen_width * 0.5, self.screen_height * 0.15)), (cpus[2].hand, (self.screen_width * 0.75, self.screen_height * 0.4)))
+        cpu_hands = ((cpus[0].hand, (self.screen_width * 0.25, self.screen_height * 0.4)), (cpus[1].hand, (self.screen_width * 0.5, self.screen_height * 0.12)), (cpus[2].hand, (self.screen_width * 0.75, self.screen_height * 0.4)))
         for index, hand in enumerate(cpu_hands):
             #hand[1][0] is the x pos, as it refers to the first element (x) of the second element (the tuple (x,y) of the element of cpu_hands (the cpu hand it is currently on0
             i = hand[1][0] - (card_width + spacer)
@@ -492,7 +494,7 @@ class CasinoScreenManager:
 
         self.cpus = [self.cpu_1, self.cpu_2, self.cpu_3]
         self.poker_players = [self.cpu_1, self.cpu_2, self.cpu_3, self.poker_player]
-        current_player_rect_centers = ((self.screen_width * 0.25, self.screen_height * 0.5), (self.screen_width * 0.5, self.screen_height * 0.265), (self.screen_width * 0.75, self.screen_height * 0.515), (self.screen_width / 2, self.screen_height * 0.765))
+        current_player_rect_centers = ((self.screen_width * 0.25, self.screen_height * 0.5), (self.screen_width * 0.5, self.screen_height * 0.22), (self.screen_width * 0.75, self.screen_height * 0.5), (self.screen_width / 2, self.screen_height * 0.765))
         current_player_rect = pygame.Rect(0, 0, self.screen_width / 7, self.screen_height / 3.8)
 
 
@@ -537,7 +539,11 @@ class CasinoScreenManager:
                 if back_button.check_button_click(event):
                     return self.chips, True
 
-            self.surface.fill((16, 82, 9))
+            self.surface.blit(self.bg)
+
+            for player_rect_center in current_player_rect_centers:
+                current_player_rect.center = player_rect_center
+                pygame.draw.rect(self.surface, (94, 6, 6), current_player_rect, border_radius=15)
 
             current_time = pygame.time.get_ticks()
 
@@ -571,10 +577,8 @@ class CasinoScreenManager:
                         if not cpu_thinking:
                             cpu_think_end = current_time + random.randint(1000, 1500)
                             cpu_thinking = True
-                            print(f'{current_player} thinking')
                         if cpu_thinking and current_time > cpu_think_end:
                             current_player.bet, current_player.playing, current_player.action = self.cpu_play(current_player, current_highest_bet)
-                            print(f'{current_player} played')
                             cpu_thinking = False
                             current_player_number += 1
                     else:
@@ -583,14 +587,11 @@ class CasinoScreenManager:
                                 cpu_think_end = current_time + random.randint(1000, 1500)
                                 cpu_thinking = True
                             if cpu_thinking and current_time > cpu_think_end:
-                                current_player.bet, current_player.playing, current_player.action = self.cpu_play(
-                                    current_player, current_highest_bet)
-                                print(f'{current_player} played')
+                                current_player.bet, current_player.playing, current_player.action = self.cpu_play(current_player, current_highest_bet)
                                 cpu_thinking = False
                                 current_player_number += 1
                         else: current_player_number += 1
                 else:
-                    print(f'{current_player} not playing')
                     current_player_number += 1
             else: player_turn = True
 
@@ -608,19 +609,24 @@ class CasinoScreenManager:
 
             current_player_rect.center = current_player_rect_centers[current_player_number]
             if current_player.playing and self.betting_round < 4:
-                print(f'{current_player} is playing')
-                pygame.draw.rect(self.surface, (166, 165, 164), current_player_rect, width= 2, border_radius= 15)
+                pygame.draw.rect(self.surface, (255, 255, 255), current_player_rect, width= 4, border_radius= 15)
 
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.47, self.screen_height * 0.83), f'Your Bet: {self.poker_player.bet}', (255, 255, 255))
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.47, self.screen_height * 0.86), f'Your Chips: {self.chips}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.83), f'Your Bet: {self.poker_player.bet}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.86), f'Your Chips: {self.chips}', (255, 255, 255))
+
             self.fonts[18].render_to(self.surface, (self.screen_width / 15, self.screen_height / 3), f'Pot: {pot}', (255, 255, 255))
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.2, self.screen_height * 0.59),f'Bet: {self.cpu_1.bet}', (255, 255, 255))
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.2, self.screen_height * 0.62),f'{self.cpu_1.action}', (255, 255, 255))
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.32),f'Bet: {self.cpu_2.bet}', (255, 255, 255))
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.35),f'{self.cpu_2.action}', (255, 255, 255))
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.7, self.screen_height * 0.59),f'Bet: {self.cpu_3.bet}', (255, 255, 255))
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.7, self.screen_height * 0.62),f'{self.cpu_3.action}', (255, 255, 255))
+
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.2, self.screen_height * 0.57),f'Bet: {self.cpu_1.bet}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.2, self.screen_height * 0.6),f'{self.cpu_1.action}', (255, 255, 255))
+
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.29),f'Bet: {self.cpu_2.bet}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.32),f'{self.cpu_2.action}', (255, 255, 255))
+
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.7, self.screen_height * 0.57),f'Bet: {self.cpu_3.bet}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.7, self.screen_height * 0.6),f'{self.cpu_3.action}', (255, 255, 255))
+
             if self.betting_round == 0:
+                back_button.press = False
                 self.print_community_cards(self.community_cards.cards, self.screen_width / 2, self.screen_height / 2.5, 5, 0)
                 self.print_cpu_hands(0, self.cpus)
             elif self.betting_round == 1:
@@ -648,6 +654,6 @@ class CasinoScreenManager:
                 back_button.draw_button(self.surface)
                 self.print_cpu_hands(1, self.cpus)
             else: self.betting_round = 0
-            self.print_player_hand(self.poker_player.hand, self.screen_width / 2, self.screen_height * 0.65, 5)
+            self.print_player_hand(self.poker_player.hand, self.screen_width / 2, self.screen_height * 0.66, 5)
 
             pygame.display.flip()
