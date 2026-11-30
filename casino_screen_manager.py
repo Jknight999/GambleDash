@@ -174,7 +174,7 @@ class CasinoScreenManager:
                     self.dealer_hand = BlackjackHand(self.deck)
                     player_playing = True
                     play_again_button.press = False
-                    blackjack_in_game = True
+                    blackjack_in_game = False
                     self.is_bet_set = False
                     self.chips_added = False
                     win_state = ''
@@ -199,6 +199,7 @@ class CasinoScreenManager:
                     self.is_bet_set = True
                     back_button.press = False
                     blackjack_in_game = True
+                    play_again_button.press = False
 
             #always renders how many chips you have
             self.fonts[18].render_to(self.surface, (self.screen_width / 15, self.screen_height / 5), f'Your Chips: {self.chips}', (255, 255, 255))
