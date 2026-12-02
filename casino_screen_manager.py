@@ -55,7 +55,7 @@ class CasinoScreenManager:
 
         #creates image for hidden card
         self.card_back = pygame.image.load('Assets/Cards/0_card_back.png')
-        self.card_back = pygame.transform.scale(self.card_back, (352 / (self.screen_width / 400), 544 / (self.screen_width / 400)))
+        self.card_back = pygame.transform.scale(self.card_back, (352 / (self.screen_width / 300), 544 / (self.screen_width / 300)))
 
         self.card_back_bw = pygame.transform.grayscale(self.card_back)
 
@@ -423,7 +423,7 @@ class CasinoScreenManager:
         spacer = self.screen_width / 200
         card_width = self.card_back.get_width()
         #one for each hand, stored as (cards (the index is which cpu it is), (x, y))
-        cpu_hands = ((cpus[0].hand, (self.screen_width * 0.25, self.screen_height * 0.4)), (cpus[1].hand, (self.screen_width * 0.5, self.screen_height * 0.12)), (cpus[2].hand, (self.screen_width * 0.75, self.screen_height * 0.4)))
+        cpu_hands = ((cpus[0].hand, (self.screen_width * 0.25, self.screen_height * 0.4)), (cpus[1].hand, (self.screen_width * 0.5, self.screen_height * 0.15)), (cpus[2].hand, (self.screen_width * 0.75, self.screen_height * 0.4)))
         for index, hand in enumerate(cpu_hands):
             #hand[1][0] is the x pos, as it refers to the first element (x) of the second element (the tuple (x,y) of the element of cpu_hands (the cpu hand it is currently on0
             i = hand[1][0] - (card_width + spacer)
@@ -494,8 +494,8 @@ class CasinoScreenManager:
 
         self.cpus = [self.cpu_1, self.cpu_2, self.cpu_3]
         self.poker_players = [self.cpu_1, self.cpu_2, self.cpu_3, self.poker_player]
-        current_player_rect_centers = ((self.screen_width * 0.25, self.screen_height * 0.5), (self.screen_width * 0.5, self.screen_height * 0.22), (self.screen_width * 0.75, self.screen_height * 0.5), (self.screen_width / 2, self.screen_height * 0.765))
-        current_player_rect = pygame.Rect(0, 0, self.screen_width / 7, self.screen_height / 3.8)
+        current_player_rect_centers = ((self.screen_width * 0.25, self.screen_height * 0.5), (self.screen_width * 0.5, self.screen_height * 0.25), (self.screen_width * 0.75, self.screen_height * 0.5), (self.screen_width / 2, self.screen_height * 0.75))
+        current_player_rect = pygame.Rect(0, 0, self.screen_width / 7, self.screen_height / 4)
 
 
         self.poker_player.played = False

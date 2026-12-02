@@ -9,7 +9,7 @@ class Card:
         self.rank = rank
         screenwidth = pygame.display.get_desktop_sizes()[0][0]
         self.image = pygame.image.load(f"Assets/Cards/{self.rank}of{self.suit}.png").convert_alpha()
-        self.image = pygame.transform.scale(self.image, (352 / (screenwidth / 400), 544 / (screenwidth / 400)))
+        self.image = pygame.transform.scale(self.image, (352 / (screenwidth / 300), 544 / (screenwidth / 300)))
 
     #basically just represents it as a string (for printing purposes)
     #returns the suit and rank of a card
