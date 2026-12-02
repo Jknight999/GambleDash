@@ -11,7 +11,7 @@ class CasinoScreenManager:
         self.surface = screen_to_draw
         self.screen_width = s_w
         self.screen_height = s_h
-        self.bg = pygame.image.load('Assets/casino_table_new.png').convert()
+        self.bg = pygame.image.load('Assets/casino_table.png').convert()
         self.bg = pygame.transform.scale(self.bg, (self.screen_width, self.screen_height))
 
         #fonts to be used in casino stored in a dict for easier reference
