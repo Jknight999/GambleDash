@@ -251,8 +251,7 @@ drawing = False
 last_signature_pos = None
 voice_line_num = 1
 current_voice_line = voice_lines[voice_line_num]
-player_state = "cube"
-game_screen = GameScreenManager(screen, player, SCREENWIDTH, SCREENHEIGHT, floor_color, GROUND_Y, bg, player_state)
+game_screen = GameScreenManager(screen, player, SCREENWIDTH, SCREENHEIGHT, floor_color, GROUND_Y, bg)
 
 # Loads the save file, if there is one
 try:
