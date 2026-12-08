@@ -479,10 +479,6 @@ while running:
     elif in_death_screen:
         draw_death_screen()
     elif in_loan_screen:
-        # plays music when entering the loan screen
-        if not pygame.mixer.music.get_busy():
-            pygame.mixer.music.load('Assets/completely_innocent_song.mp3')
-            pygame.mixer.music.play(-1)
         draw_loan_screen()
     elif in_shop:
         if loan_out:
