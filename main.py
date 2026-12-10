@@ -251,8 +251,7 @@ drawing = False
 last_signature_pos = None
 voice_line_num = 1
 current_voice_line = voice_lines[voice_line_num]
-player_state = "cube"
-game_screen = GameScreenManager(screen, player, SCREENWIDTH, SCREENHEIGHT, floor_color, GROUND_Y, bg, player_state)
+game_screen = GameScreenManager(screen, player, SCREENWIDTH, SCREENHEIGHT, floor_color, GROUND_Y, bg)
 
 # Loads the save file, if there is one
 try:
@@ -480,10 +479,6 @@ while running:
     elif in_death_screen:
         draw_death_screen()
     elif in_loan_screen:
-        # plays music when entering the loan screen
-        if not pygame.mixer.music.get_busy():
-            pygame.mixer.music.load('Assets/completely_innocent_song.mp3')
-            pygame.mixer.music.play(-1)
         draw_loan_screen()
     elif in_shop:
         if loan_out:

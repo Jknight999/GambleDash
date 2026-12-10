@@ -7,7 +7,7 @@ from structures import structure_dictionary
 
 class GameScreenManager:
     #basic characteristics
-    def __init__(self, screen_to_draw, current_player, s_w, s_h, fl_color, f_y, bg, player_state):
+    def __init__(self, screen_to_draw, current_player, s_w, s_h, fl_color, f_y, bg):
         self.surface = screen_to_draw
         self.screen_width = s_w
         self.screen_height = s_h
@@ -38,7 +38,6 @@ class GameScreenManager:
         self.player_alive = True
         self.run_chips = 0
         self.particles_list = []
-        self.player_state = player_state
         self.chip_multiplier = 1
         self.skin_num = 1
 
@@ -85,16 +84,15 @@ class GameScreenManager:
                     self.tick_counter = 0
                     temp = self.current_structure
                     while temp == self.current_structure:
-                        self.current_structure = random.randint(1, len(structure_dictionary))
+                        self.current_structure = random.randint(1, len(self.structures))
                 self.print_level(self.structures[self.current_structure], self.tick_counter)
             self.frame_counter += 1
 
             self.apply_physics(current_player)
 
             #rotates the player if they're in the air
-            if self.player_state == "cube":
-                if current_player.y_vel != 0 and not self.colliding_with_block:
-                    current_player.rotate_player(self.dt)
+            if current_player.y_vel != 0 and not self.colliding_with_block:
+                current_player.rotate_player(self.dt)
 
             #checks spike and block collisions
             for k in self.spikes:
@@ -116,7 +114,6 @@ class GameScreenManager:
             #checks for jumping every tick and applies gravity
             self.check_jump(current_player)
 
-            self.ship_check_off_screen(current_player)
             #draws the game screen and the objects contained
             self.draw_objects(current_player)
 
@@ -125,34 +122,18 @@ class GameScreenManager:
 
     def check_jump(self, current_player):
         keys = pygame.key.get_pressed()
-        if self.player_state == 'cube':
-            if keys[pygame.K_SPACE] or keys[pygame.K_w]:
-                #touching a block
-                if self.colliding_with_block:
-                    current_player.y = self.colliding_with.y - current_player.h
-                    current_player.y_vel = current_player.jump_strength
-                #touching the ground
-                if current_player.y >= self.floor_y - current_player.h:
-                    current_player.y = self.floor_y - current_player.h
-                    current_player.y_vel = current_player.jump_strength
-        elif self.player_state == 'ship':
-            if keys[pygame.K_SPACE] or keys[pygame.K_w]:
-                current_player.y_vel -= 40
-            else:
-                current_player.y_vel += 40
-
-            max_speed = 750
-            current_player.y_vel = max(-max_speed, min(current_player.y_vel, max_speed))
-
-    def ship_check_off_screen(self, current_player):
-        if self.player_state == 'ship':
-            if current_player.y < 0:
-                current_player.y = 0
-                current_player.y_vel = 0
+        if keys[pygame.K_SPACE] or keys[pygame.K_w]:
+            #touching a block
+            if self.colliding_with_block:
+                current_player.y = self.colliding_with.y - current_player.h
+                current_player.y_vel = current_player.jump_strength
+            #touching the ground
+            if current_player.y >= self.floor_y - current_player.h:
+                current_player.y = self.floor_y - current_player.h
+                current_player.y_vel = current_player.jump_strength
 
     def apply_physics(self, current_player):
-        if self.player_state == 'cube':
-            current_player.y_vel += current_player.gravity * self.dt
+        current_player.y_vel += current_player.gravity * self.dt
         current_player.y += current_player.y_vel * self.dt
 
     def check_ground_collisions(self, current_player):
@@ -245,4 +226,3 @@ class GameScreenManager:
         self.frame_counter = 0
         self.current_structure = random.randint(1, len(structure_dictionary))
         self.player_alive = True
-        self.player_state = "cube"
