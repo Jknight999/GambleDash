@@ -4,7 +4,7 @@ Dr. Dearner - things to try:
 
 - Click dash and play through the game
 - Play blackjack
-- Play poker
+- Play poker (or don't the tiebreakers kind of don't work too well)
 - Buy stuff in the shop
 - Run out of chips and try to do something
 - Go to the shop after getting a loan
