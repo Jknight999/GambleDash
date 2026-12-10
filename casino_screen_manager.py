@@ -613,19 +613,19 @@ class CasinoScreenManager:
             if current_player.playing and self.betting_round < 4:
                 pygame.draw.rect(self.surface, (255, 255, 255), current_player_rect, width= 4, border_radius= 15)
 
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.8), f'Your Bet: {self.poker_player.bet}', (255, 255, 255))
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.83), f'Your Chips: {self.chips}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.82), f'Your Bet: {self.poker_player.bet}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.85), f'Your Chips: {self.chips}', (255, 255, 255))
 
             self.fonts[32].render_to(self.surface, (self.screen_width / 4, self.screen_height / 4), f'Pot: {pot}', (255, 255, 255))
 
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.2, self.screen_height * 0.54),f'Bet: {self.cpu_1.bet}', (255, 255, 255))
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.2, self.screen_height * 0.57),f'{self.cpu_1.action}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.2, self.screen_height * 0.56),f'Bet: {self.cpu_1.bet}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.2, self.screen_height * 0.59),f'{self.cpu_1.action}', (255, 255, 255))
 
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.29),f'Bet: {self.cpu_2.bet}', (255, 255, 255))
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.32),f'{self.cpu_2.action}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.31),f'Bet: {self.cpu_2.bet}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.34),f'{self.cpu_2.action}', (255, 255, 255))
 
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.7, self.screen_height * 0.54),f'Bet: {self.cpu_3.bet}', (255, 255, 255))
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.7, self.screen_height * 0.57),f'{self.cpu_3.action}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.7, self.screen_height * 0.56),f'Bet: {self.cpu_3.bet}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.7, self.screen_height * 0.59),f'{self.cpu_3.action}', (255, 255, 255))
 
             if self.betting_round == 0:
                 back_button.press = False
