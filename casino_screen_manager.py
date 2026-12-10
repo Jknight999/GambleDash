@@ -79,6 +79,8 @@ class CasinoScreenManager:
 
         self.poker_players = [self.poker_player, self.cpu_1, self.cpu_2, self.cpu_3]
 
+        self.player_all_in = False
+
     #prints the hand
     def print_player_hand(self, p_hand, x, y, spacer):
         #starts the hand at the fully left position
@@ -132,7 +134,7 @@ class CasinoScreenManager:
 
         while blackjack_running:
             #fills the background
-            self.surface.fill((16, 82, 9))
+            self.surface.blit(self.bg)
             #evaluates whether in_game for button presses (hit/stand is available if in_game, otherwise play_again is viable)
             self.fonts[100].render_to(self.surface, (self.screen_width / 3, self.screen_height / 2.7), f'{win_state}',(255, 255, 255))
             if blackjack_in_game:
@@ -446,7 +448,7 @@ class CasinoScreenManager:
 
     def poker_check_win(self, pot):
         winners = []
-        winning_hand_value = max(self.poker_hand_rankings[self.poker_player.hand_value], self.poker_hand_rankings[self.cpu_1.hand_value], self.poker_hand_rankings[self.cpu_2.hand_value], self.poker_hand_rankings[self.cpu_3.hand_value])
+        winning_hand_value = max([self.poker_hand_rankings[k.hand_value] for k in self.poker_players if k.playing])
         for cpu in self.cpus:
             if self.poker_hand_rankings[cpu.hand_value] == winning_hand_value and cpu.playing:
                 print(f'{cpu.name} wins')
@@ -486,6 +488,7 @@ class CasinoScreenManager:
         call_button = Button(self.screen_width * 0.27, self.screen_height / 2 + self.screen_height / 5, self.screen_width / 8, self.screen_height / 10, (255, 0, 0), f'Call ({self.poker_player.bet})', 'CASINO', 40, (0, 0, 0))
         raise_button = Button(self.screen_width * 0.27, self.screen_height / 2 + self.screen_height / 3, self.screen_width / 8, self.screen_height / 10, (255, 0, 0), f'Raise ({self.poker_player.bet})', 'CASINO', 40, (0, 0, 0))
         play_again_button = Button(self.screen_width * 0.7, self.screen_height / 6, self.screen_width / 5, self.screen_height / 5, (255, 0, 0), 'Play Again', 'CASINO', 40, (0, 0, 0))
+        all_in_button = Button(self.screen_width * 0.61, self.screen_height / 2 + self.screen_height / 3, self.screen_width / 8, self.screen_height / 10, (255, 0, 0), 'All In', 'CASINO', 40, (0, 0, 0))
         back_button = Button(self.screen_width / 20, self.screen_width / 40, self.screen_height / 10, self.screen_width / 20, (14, 237, 70), 'X', "GD", 40, (245, 200, 76))
         play_again_button.press = False
         poker_running = True
@@ -517,15 +520,23 @@ class CasinoScreenManager:
                     current_player_number = 0
                     self.betting_round = 4
                 if call_button.check_button_click(event):
-                    self.poker_player.bet += bet_to_call
-                    self.chips -= bet_to_call
+                    if self.chips - bet_to_call > 0:
+                        self.poker_player.bet += bet_to_call
+                        self.chips -= bet_to_call
                     current_player_number = 0
                     self.poker_player.played = True
                 if raise_button.check_button_click(event):
-                    self.poker_player.bet += bet_to_call + 10
-                    self.chips -= bet_to_call + 10
+                    if self.chips - bet_to_call - 10 > 0:
+                        self.poker_player.bet += bet_to_call + 10
+                        self.chips -= bet_to_call + 10
                     current_player_number = 0
                     self.poker_player.played = True
+                if all_in_button.check_button_click(event):
+                    self.poker_player.bet += self.chips
+                    self.chips = 0
+                    current_player_number = 0
+                    self.poker_player.played = True
+                    self.player_all_in = True
                 if play_again_button.check_button_click(event):
                     self.poker_reset_game()
                     current_player_number = 0
@@ -560,7 +571,7 @@ class CasinoScreenManager:
 
             current_player = self.poker_players[current_player_number]
 
-            if len(set(active_bets)) == 1 and self.poker_player.played:
+            if len(set(active_bets)) == 1 or self.player_all_in and self.poker_player.played:
                 self.poker_player.played = False
                 for poker_player in self.poker_players:
                     poker_player.played = False
@@ -595,35 +606,41 @@ class CasinoScreenManager:
                     current_player_number += 1
             else: player_turn = True
 
-            if player_turn and self.betting_round < 4:
+            if player_turn and self.betting_round < 4 and self.chips - bet_to_call > 0:
                 call_button.press = True
                 fold_button.press = True
                 raise_button.press = True
+                all_in_button.press = True
                 fold_button.draw_button(self.surface)
                 call_button.draw_button(self.surface)
                 raise_button.draw_button(self.surface)
+                all_in_button.draw_button(self.surface)
+            elif player_turn and self.betting_round < 4:
+                all_in_button.press = True
+                all_in_button.draw_button(self.surface)
             else:
                 call_button.press = False
                 fold_button.press = False
                 raise_button.press = False
+                all_in_button.press = False
 
             current_player_rect.center = current_player_rect_centers[current_player_number]
             if current_player.playing and self.betting_round < 4:
                 pygame.draw.rect(self.surface, (255, 255, 255), current_player_rect, width= 4, border_radius= 15)
 
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.83), f'Your Bet: {self.poker_player.bet}', (255, 255, 255))
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.86), f'Your Chips: {self.chips}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.8), f'Your Bet: {self.poker_player.bet}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.83), f'Your Chips: {self.chips}', (255, 255, 255))
 
-            self.fonts[18].render_to(self.surface, (self.screen_width / 15, self.screen_height / 3), f'Pot: {pot}', (255, 255, 255))
+            self.fonts[32].render_to(self.surface, (self.screen_width / 4, self.screen_height / 4), f'Pot: {pot}', (255, 255, 255))
 
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.2, self.screen_height * 0.57),f'Bet: {self.cpu_1.bet}', (255, 255, 255))
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.2, self.screen_height * 0.6),f'{self.cpu_1.action}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.2, self.screen_height * 0.54),f'Bet: {self.cpu_1.bet}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.2, self.screen_height * 0.57),f'{self.cpu_1.action}', (255, 255, 255))
 
             self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.29),f'Bet: {self.cpu_2.bet}', (255, 255, 255))
             self.fonts[18].render_to(self.surface, (self.screen_width * 0.45, self.screen_height * 0.32),f'{self.cpu_2.action}', (255, 255, 255))
 
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.7, self.screen_height * 0.57),f'Bet: {self.cpu_3.bet}', (255, 255, 255))
-            self.fonts[18].render_to(self.surface, (self.screen_width * 0.7, self.screen_height * 0.6),f'{self.cpu_3.action}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.7, self.screen_height * 0.54),f'Bet: {self.cpu_3.bet}', (255, 255, 255))
+            self.fonts[18].render_to(self.surface, (self.screen_width * 0.7, self.screen_height * 0.57),f'{self.cpu_3.action}', (255, 255, 255))
 
             if self.betting_round == 0:
                 back_button.press = False
@@ -653,6 +670,7 @@ class CasinoScreenManager:
                 play_again_button.draw_button(self.surface)
                 back_button.draw_button(self.surface)
                 self.print_cpu_hands(1, self.cpus)
+                self.player_all_in = False
             else: self.betting_round = 0
             self.print_player_hand(self.poker_player.hand, self.screen_width / 2, self.screen_height * 0.66, 5)
 
